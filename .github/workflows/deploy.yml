@@ -1,0 +1,49 @@
+name: Deploy to Netlify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netlify-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+  # Boleh diisi Project ID asli, atau biarkan fallback ke domain situs.
+  NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID || 'elora-digital-business.netlify.app' }}
+
+jobs:
+  deploy:
+    name: Deploy ke Netlify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Netlify CLI
+        run: npm install --no-save --no-package-lock netlify-cli@27.22.0
+
+      - name: Siapkan folder publish
+        run: |
+          mkdir -p dist
+          cp index.html dist/index.html
+
+      - name: Deploy produksi
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        run: npx netlify deploy --dir=dist --prod --message="Deploy ${{ github.sha }}"
+
+      - name: Deploy preview untuk PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: npx netlify deploy --dir=dist --alias=pr-${{ github.event.number }} --message="PR #${{ github.event.number }} - ${{ github.sha }}"
