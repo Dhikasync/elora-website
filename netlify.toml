@@ -1,0 +1,10 @@
+# Konfigurasi deploy Netlify untuk ELORA Digital Websites.
+# Situs ini adalah satu file HTML statis tanpa proses build.
+[build]
+  publish = "."
+  command = ""
+
+# File HTML sudah berisi semua aset inline (base64), jadi tidak perlu
+# asset optimization Netlify yang bisa memperlambat/merusak data URL.
+[build.processing]
+  skip_processing = true
