@@ -16,8 +16,6 @@ concurrency:
 
 env:
   NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-  # Boleh diisi Project ID asli, atau biarkan fallback ke domain situs.
-  NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID || 'elora-digital-business.netlify.app' }}
 
 jobs:
   deploy:
@@ -32,8 +30,21 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Cek token Netlify
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then
+            echo "::error::NETLIFY_AUTH_TOKEN belum diisi di repository secrets"
+            exit 1
+          fi
+          echo "Token Netlify terdeteksi."
+
       - name: Install Netlify CLI
         run: npm install --no-save --no-package-lock netlify-cli@27.22.0
+
+      # Link by name agar tidak bergantung pada Project ID yang disalin manual.
+      # Secret NETLIFY_SITE_ID lama sengaja tidak dipetakan ke environment.
+      - name: Link ke project Netlify
+        run: npx netlify link --name elora-digital-business
 
       - name: Siapkan folder publish
         run: |

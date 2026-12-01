@@ -21,21 +21,19 @@ Pipeline ada di `.github/workflows/deploy.yml`:
 2. **New access token** → beri nama, tentukan expired date → **Generate token**.
 3. Salin tokennya (tidak bisa dilihat lagi setelah keluar halaman).
 
-### 2. Ambil Project ID situs (opsional)
-
-**Project configuration → General → Project details → Project information → Project ID.**
-Kalau tidak diisi, workflow memakai domain `elora-digital-business.netlify.app` sebagai pengganti.
-
-### 3. Tambahkan Secrets di GitHub
+### 2. Tambahkan Secret di GitHub
 
 Buka **repo → Settings → Secrets and variables → Actions → New repository secret**:
 
 | Nama | Wajib | Nilai |
 | --- | --- | --- |
 | `NETLIFY_AUTH_TOKEN` | Ya | Token dari langkah 1 |
-| `NETLIFY_SITE_ID` | Tidak | Project ID dari langkah 2 |
 
-### 4. Uji
+Workflow menautkan project dengan `netlify link --name elora-digital-business`,
+jadi **tidak perlu** `NETLIFY_SITE_ID`. Secret lama dengan nama tersebut
+tidak dipakai lagi dan bisa dihapus.
+
+### 3. Uji
 
 Lakukan `git push origin main`, lalu cek tab **Actions** di GitHub dan **Deploys** di Netlify.
 
